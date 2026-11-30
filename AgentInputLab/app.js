@@ -16,4 +16,25 @@ function renderResults(){const arena=$("result-arena").value,model=$("result-mod
 async function copy(text){try{await navigator.clipboard.writeText(text);$("notification").textContent="Copied to clipboard";}catch{$("notification").textContent="Select and copy the code directly.";}$("notification").style.display="block";setTimeout(()=>$("notification").style.display="none",2200);}
 async function init(){try{const loads=await Promise.all([fetch("./catalog.json"),fetch("./paper-results.json")]);if(loads.some(r=>!r.ok))throw new Error("Data files could not be loaded");[catalog,results]=await Promise.all(loads.map(r=>r.json()));$("catalog-count").textContent=`${catalog.methods.length} / ${catalog.benchmarks.length}`;for(const a of results.arenas){const o=el("option",a.name);o.value=a.id;$("result-arena").append(o);}for(const m of results.models){const o=el("option",`${m.id} · ${m.name}`);o.value=m.id;$("result-model").append(o);}$("paper-title").textContent=results.paper_title;$("citation-title").textContent=results.paper_title;$("citation-code").textContent=`@misc{zhao2026agentinputlab,\n  title = {${results.paper_title}},\n  author = {Zhao, Chuang and Li, Xiaomeng},\n  year = {2026},\n  note = {Research manuscript},\n  url = {https://data-designer.github.io/AgentInputLab/}\n}`;
  for(const id of ["method-family","method-query"])$(id).addEventListener("input",renderMethods);$("dataset-query").addEventListener("input",renderDatasets);for(const id of ["result-arena","result-model","result-query"])$(id).addEventListener("input",renderResults);renderMethods();renderDatasets();renderResults();}catch(e){for(const id of ["method-list","dataset-count","result-count"]){$(id).textContent="Data could not be loaded. Please reload the page, or download the linked JSON files.";$(id).classList.add("error");}console.error(e);}}
+async function refreshPyPIDownloads() {
+  const count = $("pypi-download-count");
+  const snapshot = $("pypi-download-snapshot");
+  if (!count || !snapshot) return;
+  try {
+    const url = "https://api.pepy.tech/personalized-badge/agentinputlab?period=TOTAL&units=NONE&left_color=blue&right_color=green&left_text=PyPI%20downloads";
+    const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!response.ok) return;
+    const badge = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+    if (badge.documentElement.localName !== "svg") return;
+    const values = new Set([...badge.querySelectorAll("text")].map(node => node.textContent.trim()).filter(text => /^\d+$/.test(text)));
+    if (values.size !== 1) return;
+    const total = Number([...values][0]);
+    if (!Number.isSafeInteger(total) || total <= 0) return;
+    count.textContent = total.toLocaleString("en-US");
+    snapshot.hidden = true;
+  } catch {
+    // Keep the dated Pepy snapshot when the live source is unavailable.
+  }
+}
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.copy)));$("copy-citation").addEventListener("click",()=>copy($("citation-code").textContent));init();
+refreshPyPIDownloads();
