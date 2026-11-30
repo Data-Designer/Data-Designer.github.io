@@ -1,7 +1,7 @@
 {
   "schema": "agentinputlab.website.public-package-catalog.v1",
-  "version": "0.1.0a20",
-  "wheel_sha256": "61d58bcee2da99d8b47fc7590ea980f1d4daad37bc28b3e8752d382311ce4ea2",
+  "version": "0.1.0a21",
+  "wheel_sha256": "51c4f20bf2e69e0ed40614d96753a3e4a66fe7639f41b2fbfc251a3d9b2df984",
   "methods": [
     {
       "id": "rewrite.query2doc",
